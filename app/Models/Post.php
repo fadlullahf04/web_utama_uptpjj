@@ -61,8 +61,7 @@ class Post extends Model
     public function scopePublished($query)
     {
         return $query->where('is_published', true)
-            ->orderByDesc('created_at')
-            ->orderByDesc('published_at')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
             ->orderByDesc('id');
     }
 

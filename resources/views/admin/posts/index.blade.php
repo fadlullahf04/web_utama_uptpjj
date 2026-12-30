@@ -24,7 +24,12 @@
                 @endforeach
             </select>
 
-            @if($search || $categoryId)
+            <select name="urutkan" onchange="this.form.submit()" aria-label="Urutkan berita berdasarkan tanggal" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 text-xs font-semibold focus:outline-none focus:border-[#006837] shadow-sm cursor-pointer">
+                <option value="terbaru" {{ $sort === 'terbaru' ? 'selected' : '' }}>Tanggal: Terbaru</option>
+                <option value="terlama" {{ $sort === 'terlama' ? 'selected' : '' }}>Tanggal: Terlama</option>
+            </select>
+
+            @if($search || $categoryId || $sort === 'terlama')
                 <a href="{{ route('admin.posts.index') }}" class="text-xs text-red-500 hover:underline font-semibold">Reset</a>
             @endif
         </form>

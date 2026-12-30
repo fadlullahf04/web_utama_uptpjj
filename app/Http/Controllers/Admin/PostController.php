@@ -20,8 +20,16 @@ class PostController extends Controller
     {
         $search = $request->query('cari');
         $categoryId = $request->query('kategori');
+        $sort = $request->query('urutkan', 'terbaru');
+        if (! in_array($sort, ['terbaru', 'terlama'], true)) {
+            $sort = 'terbaru';
+        }
 
-        $query = Post::with(['category', 'author'])->orderBy('created_at', 'desc');
+        $direction = $sort === 'terlama' ? 'ASC' : 'DESC';
+
+        $query = Post::with(['category', 'author'])
+            ->orderByRaw("COALESCE(published_at, created_at) {$direction}")
+            ->orderBy('id', $direction);
 
         if ($search) {
             $query->where('title', 'like', "%{$search}%");
@@ -34,7 +42,7 @@ class PostController extends Controller
         $posts = $query->paginate(10)->withQueryString();
         $categories = Category::all();
 
-        return view('admin.posts.index', compact('posts', 'categories', 'search', 'categoryId'));
+        return view('admin.posts.index', compact('posts', 'categories', 'search', 'categoryId', 'sort'));
     }
 
     public function showImport(): View

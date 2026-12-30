@@ -12,6 +12,10 @@ class PostController extends Controller
     {
         $categorySlug = $request->query('kategori');
         $search = $request->query('cari');
+        $sort = $request->query('urutkan', 'terbaru');
+        if (! in_array($sort, ['terbaru', 'terlama'], true)) {
+            $sort = 'terbaru';
+        }
 
         $query = Post::published()->with(['category', 'author']);
 
@@ -31,13 +35,19 @@ class PostController extends Controller
             });
         }
 
-        $posts = $query->paginate(9)->withQueryString();
+        $direction = $sort === 'terlama' ? 'ASC' : 'DESC';
+        $posts = $query->reorder()
+            ->orderByRaw("COALESCE(published_at, created_at) {$direction}")
+            ->orderBy('id', $direction)
+            ->paginate(9)
+            ->withQueryString();
+
         $categories = Category::withCount(['posts' => function ($q) {
             $q->published();
         }])->get();
-        $popularPosts = Post::published()->orderBy('views_count', 'desc')->take(5)->get();
+        $popularPosts = Post::published()->reorder()->orderBy('views_count', 'desc')->take(5)->get();
 
-        return view('pages.posts.index', compact('posts', 'categories', 'popularPosts', 'categorySlug', 'search'));
+        return view('pages.posts.index', compact('posts', 'categories', 'popularPosts', 'categorySlug', 'search', 'sort'));
     }
 
     public function show($slug)

@@ -26,28 +26,49 @@
                 <span>Kategori Berita & Informasi</span>
             </div>
 
-            <form action="{{ route('posts.index') }}" method="GET" class="w-full sm:w-80 shrink-0">
-                @if($categorySlug)
-                    <input type="hidden" name="kategori" value="{{ $categorySlug }}">
-                @endif
-                <div class="relative flex items-center">
-                    <i class="fa-solid fa-search absolute left-3.5 text-slate-400 text-xs pointer-events-none"></i>
-                    <input type="text" name="cari" value="{{ $search }}" placeholder="Cari berita atau artikel..." class="w-full pl-9 pr-16 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 text-xs focus:bg-white focus:outline-none focus:border-[#006837] transition">
-                    <button type="submit" class="absolute right-1.5 px-2.5 py-1 rounded-lg bg-[#006837] hover:bg-[#004d29] text-white text-[11px] font-bold transition cursor-pointer">
-                        Cari
-                    </button>
-                </div>
-            </form>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                <form action="{{ route('posts.index') }}" method="GET" class="shrink-0">
+                    @if($categorySlug)
+                        <input type="hidden" name="kategori" value="{{ $categorySlug }}">
+                    @endif
+                    @if($search)
+                        <input type="hidden" name="cari" value="{{ $search }}">
+                    @endif
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-arrow-down-short-wide absolute left-3 text-[#006837] text-xs pointer-events-none"></i>
+                        <select name="urutkan" onchange="this.form.submit()" aria-label="Urutkan berita berdasarkan tanggal" class="w-full sm:w-auto pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs font-semibold focus:bg-white focus:outline-none focus:border-[#006837] cursor-pointer transition">
+                            <option value="terbaru" {{ $sort === 'terbaru' ? 'selected' : '' }}>Tanggal: Terbaru</option>
+                            <option value="terlama" {{ $sort === 'terlama' ? 'selected' : '' }}>Tanggal: Terlama</option>
+                        </select>
+                    </div>
+                </form>
+
+                <form action="{{ route('posts.index') }}" method="GET" class="w-full sm:w-72 shrink-0">
+                    @if($categorySlug)
+                        <input type="hidden" name="kategori" value="{{ $categorySlug }}">
+                    @endif
+                    @if($sort !== 'terbaru')
+                        <input type="hidden" name="urutkan" value="{{ $sort }}">
+                    @endif
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-search absolute left-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                        <input type="text" name="cari" value="{{ $search }}" placeholder="Cari berita atau artikel..." class="w-full pl-9 pr-16 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 text-xs focus:bg-white focus:outline-none focus:border-[#006837] transition">
+                        <button type="submit" class="absolute right-1.5 px-2.5 py-1 rounded-lg bg-[#006837] hover:bg-[#004d29] text-white text-[11px] font-bold transition cursor-pointer">
+                            Cari
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('posts.index', $search ? ['cari' => $search] : []) }}"
+            <a href="{{ route('posts.index', array_filter(['cari' => $search, 'urutkan' => $sort !== 'terbaru' ? $sort : null])) }}"
                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition {{ !$categorySlug ? 'bg-[#006837] border-[#006837] text-white shadow-sm shadow-[#006837]/20' : 'bg-slate-50/80 border-slate-200 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-[#006837]' }}">
                 <i class="fa-solid fa-border-all text-[10px]"></i>
                 <span>Semua Berita</span>
             </a>
             @foreach($categories as $cat)
-                <a href="{{ route('posts.index', array_filter(['kategori' => $cat->slug, 'cari' => $search])) }}"
+                <a href="{{ route('posts.index', array_filter(['kategori' => $cat->slug, 'cari' => $search, 'urutkan' => $sort !== 'terbaru' ? $sort : null])) }}"
                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition {{ $categorySlug === $cat->slug ? 'bg-[#006837] border-[#006837] text-white shadow-sm shadow-[#006837]/20' : 'bg-slate-50/80 border-slate-200 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-[#006837]' }}">
                     <span>{{ $cat->name }}</span>
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md {{ $categorySlug === $cat->slug ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/80' }}">{{ $cat->posts_count }}</span>
@@ -57,12 +78,13 @@
     </div>
 
     <!-- Active Filter Badge -->
-    @if($categorySlug || $search)
+    @if($categorySlug || $search || $sort === 'terlama')
         <div class="flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-slate-700">
             <div>
                 Menampilkan hasil untuk: 
                 @if($categorySlug) <span class="font-bold text-[#006837]">Kategori "{{ $categorySlug }}"</span> @endif
                 @if($search) <span class="font-bold text-[#006837]">Pencarian "{{ $search }}"</span> @endif
+                @if($sort === 'terlama') <span class="font-bold text-[#006837]">Urutan Terlama</span> @endif
             </div>
             <a href="{{ route('posts.index') }}" class="text-xs font-bold text-red-600 hover:underline">
                 Reset Filter <i class="fa-solid fa-xmark"></i>
